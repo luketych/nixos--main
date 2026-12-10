@@ -27,7 +27,13 @@
   services.xserver.desktopManager.xfce.enable = true;
   services.xrdp = {
     enable = true;
-    defaultWindowManager = "xfce4-session";
+    # Keep the remote X11 session separate from Luke's local Plasma Wayland session.
+    defaultWindowManager = "exec ${pkgs.writeShellScript "xrdp-xfce" ''
+      unset WAYLAND_DISPLAY WAYLAND_SOCKET SESSION_MANAGER
+      export GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
+      export XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce
+      exec ${pkgs.dbus}/bin/dbus-run-session -- ${pkgs.xfce4-session}/bin/xfce4-session
+    ''}";
     openFirewall = true;
   };
 
@@ -95,6 +101,7 @@
   ];
 
   services.openssh.enable = true;
+  services.tailscale.enable = true;
 
   # Serve PeerTube's canonical HTTPS hostname and proxy to its local HTTP port.
   # NixOS generates /etc/caddy/caddy_config and overrides the upstream unit's
