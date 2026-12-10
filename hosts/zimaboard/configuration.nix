@@ -23,6 +23,13 @@
     layout = "us";
     variant = "";
   };
+  ## Give the MacBook a separate Xfce desktop when it connects over RDP.
+  services.xserver.desktopManager.xfce.enable = true;
+  services.xrdp = {
+    enable = true;
+    defaultWindowManager = "xfce4-session";
+    openFirewall = true;
+  };
 
   services.printing.enable = true;
   services.pulseaudio.enable = false;
